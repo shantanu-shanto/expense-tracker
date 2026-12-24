@@ -4,6 +4,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
@@ -28,15 +29,16 @@ public class Main {
         Scanner in = new Scanner(System.in);
 
         while (true) {
-            System.out.print("\n1) Add  2) List  3) Delete  4) Exit: ");
+            System.out.print("\n1) Add  2) List  3) Delete  4) Monthly total  5) Exit: ");
             if (!in.hasNextLine()) return;
 
             switch (in.nextLine().trim()) {
                 case "1" -> add(in, expenses);
                 case "2" -> list(expenses);
                 case "3" -> delete(in, expenses);
-                case "4" -> { return; }
-                default -> System.out.println("Please enter 1, 2, 3 or 4.");
+                case "4" -> monthlyTotal(expenses);
+                case "5" -> { return; }
+                default -> System.out.println("Please enter 1, 2, 3, 4 or 5.");
             }
         }
     }
@@ -93,6 +95,17 @@ public class Main {
         } catch (NumberFormatException e) {
             System.out.println("That is not a valid number.");
         }
+    }
+
+    private static void monthlyTotal(List<Expense> expenses) {
+        YearMonth thisMonth = YearMonth.now();
+        BigDecimal total = BigDecimal.ZERO;
+        for (Expense e : expenses) {
+            if (YearMonth.from(e.date()).equals(thisMonth)) {
+                total = total.add(e.amount());
+            }
+        }
+        System.out.println("Total for " + thisMonth + ": " + total.toPlainString());
     }
 
     private static List<Expense> load() throws IOException {
