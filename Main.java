@@ -28,14 +28,15 @@ public class Main {
         Scanner in = new Scanner(System.in);
 
         while (true) {
-            System.out.print("\n1) Add  2) List  3) Exit: ");
+            System.out.print("\n1) Add  2) List  3) Delete  4) Exit: ");
             if (!in.hasNextLine()) return;
 
             switch (in.nextLine().trim()) {
                 case "1" -> add(in, expenses);
                 case "2" -> list(expenses);
-                case "3" -> { return; }
-                default -> System.out.println("Please enter 1, 2 or 3.");
+                case "3" -> delete(in, expenses);
+                case "4" -> { return; }
+                default -> System.out.println("Please enter 1, 2, 3 or 4.");
             }
         }
     }
@@ -64,8 +65,33 @@ public class Main {
         if (expenses.isEmpty()) {
             System.out.println("No expenses yet.");
         }
-        for (Expense e : expenses) {
-            System.out.println(e.date() + "  " + e.amount().toPlainString() + "  " + e.category());
+        for (int i = 0; i < expenses.size(); i++) {
+            Expense e = expenses.get(i);
+            System.out.println((i + 1) + ". " + e.date() + "  " + e.amount().toPlainString() + "  " + e.category());
+        }
+    }
+
+    private static void delete(Scanner in, List<Expense> expenses) throws IOException {
+        list(expenses);
+        if (expenses.isEmpty()) return;
+
+        System.out.print("Number to delete: ");
+        try {
+            int number = Integer.parseInt(in.nextLine().trim());
+            if (number < 1 || number > expenses.size()) {
+                System.out.println("There is no expense with that number.");
+                return;
+            }
+            // Java lists count from 0, the screen counts from 1
+            expenses.remove(number - 1);
+            List<String> lines = new ArrayList<>();
+            for (Expense e : expenses) {
+                lines.add(e.toCsv());
+            }
+            Files.write(FILE, lines);
+            System.out.println("Deleted.");
+        } catch (NumberFormatException e) {
+            System.out.println("That is not a valid number.");
         }
     }
 
