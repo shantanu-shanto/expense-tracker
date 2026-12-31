@@ -112,7 +112,13 @@ public class Main {
         List<Expense> expenses = new ArrayList<>();
         if (Files.exists(FILE)) {
             for (String line : Files.readAllLines(FILE)) {
-                if (!line.isBlank()) expenses.add(Expense.fromCsv(line));
+                if (line.isBlank()) continue;
+                try {
+                    expenses.add(Expense.fromCsv(line));
+                } catch (RuntimeException e) {
+                    System.out.println("Cannot read this line in " + FILE + ": " + line);
+                    System.exit(1);
+                }
             }
         }
         return expenses;
